@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Version | 0.1 (Draft) |
+| Version | 0.2 (Draft) |
 | Date | 30 December 2026 |
 | Source PRD | 1.1 (folder `PRD/`) |
 | Scope of this file | Master specification: identity, architecture, color, layout, elevation, type, icons, motion, states, accessibility, content, `pen.dev` rules |
@@ -89,10 +89,10 @@ Global (brand anchors) → Semantic (Fluent 2 names, in `01-tokens.md`) → Impl
 
 | File | Content | Status |
 |---|---|---|
-| `DESIGN.md` | This file | Draft |
-| `01-tokens.md` | Brand anchors, accent ramp, semantic tokens, `--fs-*` bridge, theme file, contrast certification | Draft |
-| `02-components-core.md` | Actions, inputs, feedback. Each spec maps to the library API | To write |
-| `03-components-layout.md` | Window shell, navigation, data collections, Phase 1A patterns | To write |
+| `DESIGN.md` | This file | Draft 0.2 |
+| `01-tokens.md` | Brand anchors, accent ramp, semantic tokens, `--fs-*` bridge, theme file, contrast certification | Draft 0.2 |
+| `02-components-core.md` | Actions, inputs, feedback, overlays. Each spec maps to the library API with states and `--fs-*` bindings | Draft 0.1 |
+| `03-components-layout.md` | Window shell, navigation, containers, data collections, Phase 1A patterns | Draft 0.1 |
 | `design-system.lib.pen` | Visual library: variables, components with states, patterns | To build (the Pencil app must be open) |
 
 ## 4. Color rules
@@ -124,17 +124,17 @@ Use these mappings in `02` and `03`. "InfoBar status" and "Badge color" are the 
 
 | Domain state | Token | Component | Label |
 |---|---|---|---|
-| Quiz: Draft | Neutral (Badge outline, text primary) | `Badge` | Draft |
+| Quiz: Draft | Neutral (grey) | `Badge` color `information`, appearance `tint` | Draft |
 | Quiz: Finalized | Attention (accent) | `Badge` color `attention` | Finalized — locked |
 | Quiz: Published | Success | `Badge` color `success` | Published |
-| Quiz: Hidden | Neutral (Badge outline) | `Badge` | Hidden |
+| Quiz: Hidden | Neutral (grey) | `Badge` color `information`, appearance `tint` | Hidden |
 | Attempt: In Progress | Attention | `Badge` color `attention` + `ProgressBar` | In progress |
-| Attempt: Submitted | Neutral | `Badge` | Submitted |
+| Attempt: Submitted | Neutral (grey) | `Badge` color `information` | Submitted |
 | Attempt: Pending manual scores | Warning | `Badge` color `warning` | Pending — {n} answers to score |
-| Attempt: Scored | Attention | `Badge` color `information` | Scored — not released |
+| Attempt: Scored | Attention (accent) | `Badge` color `attention` | Scored — not released |
 | Attempt: Released | Success | `Badge` color `success` | Released |
 | Manual answer: Unassigned | Warning | `Badge` color `warning` | Unassigned |
-| Manual answer: Assigned | Attention | `Badge` color `information` | Assigned |
+| Manual answer: Assigned | Attention (accent) | `Badge` color `attention` | Assigned |
 | Manual answer: Scored | Success | `Badge` color `success` | Scored |
 | Result: Pass | Success | `InfoBar` status `success` | Pass |
 | Result: Fail | Danger | `InfoBar` status `critical` | Fail |
@@ -242,8 +242,8 @@ Bottom tab bar (phone): Home, Courses, Batches, Programs, You (SET-21). Use a `T
 | ID | Rule |
 |---|---|
 | L-15 | Menus and tooltips do not use a portal. An ancestor with `transform`, `filter`, or `contain` moves or clips them. Use `Portal` inside a scrolling table or a transformed container. |
-| L-16 | A flyout has 4 px offset from its target. A tooltip has 4 px offset and an arrow. |
-| L-17 | Dialog widths: 320 / 448 / 640 / 960 px. The default is 448 px. Drawer widths: 320 / 480 / 640 px. The default is 480 px. Full width on a phone. |
+| L-16 | The library offset of a `Flyout` is 8 px (`offset={8}`, the default). Set `offset={4}` for a menu or a tooltip. Give a tooltip an arrow (`withArrow`). |
+| L-17 | The library dialog is `35vw` wide, with a minimum of 320 px. Set a width on `DialogSurface` only when a pattern needs one. The library drawer sizes are 320 / 592 / 940 px and `full`; the default is `small`. Use `medium` for a form on a tablet. |
 | L-18 | Open a modal with `DialogTrigger` or `dialog.openDialog()`. The `open` attribute alone gives no backdrop and no focus trap. |
 | L-19 | Keep the exam page free of Acrylic, Mica on a phone, and transformed ancestors. The countdown header uses `position: sticky`, not `transform`. |
 
@@ -264,10 +264,10 @@ Bottom tab bar (phone): Home, Courses, Batches, Programs, You (SET-21). Use a `T
 |---|---|---|---|---|
 | 0 | Window | none | Mica (desktop), solid (phone) | `AppWindow` |
 | 1 | Page | none | Layer | `AppSurface` |
-| 2 | Card, input, standard button | `shadow-2` + control border gradient | Layer, alpha fills | `Card appearance="filled"`, inputs |
-| 3 | Tooltip | `shadow-8` | Acrylic | `Tooltip` |
-| 4 | Flyout, menu, teaching tip | `shadow-16` + flyout stroke | Acrylic | `Flyout`, `Menu`, `TeachingTip` |
-| 5 | Drawer, floating side navigation | `shadow-28` | Layer | `Drawer`, `SideNav floating` |
+| 2 | Card, input, standard button | `shadow-2` + control border gradient | Layer, alpha fills | `Card appearance="filled"` (radius 7 px), inputs |
+| 3 | Tooltip, teaching tip | none in the library (Acrylic + flyout stroke) | Acrylic | `Tooltip`, `TeachingTip` |
+| 4 | Flyout, menu | `shadow-16` + flyout stroke | Acrylic | `Flyout`, `Menu` |
+| 5 | Drawer | `shadow-64` (the library uses `--fs-shadow-dialog` for drawers) + smoke when modal | Layer | `Drawer` |
 | 6 | Dialog | `shadow-64` + smoke | Layer | `Dialog` |
 
 Rules:
@@ -332,6 +332,16 @@ Rules:
 | I-7 | A Moderator can replace the logo, the brand name, and the favicon (SET-02). Keep the slot sizes. Show a preview before save. |
 | I-8 | Course cards can use the "card color" (CRS-02) as a `CardPreview` background. The card color is a selection from the official palette, not a free color picker. |
 | I-9 | Empty states: icon 48 px, `subtitle2` title, `body2` explanation, one action. No illustration during an examination. |
+
+Verified icon set for Phase 1A (`fluentui-icons-svelte` 1.2.0, `dist/<Name>Regular.svelte`; the filled variant exists with the same name):
+
+| Need | Icon |
+|---|---|
+| Navigation | `Home`, `QuestionCircle` (Quizzes), `ClipboardTask` (scoring queue), `PersonSwap` or `PeopleSwap` (answers to assign), `DataHistogram` (gradebook), `BookOpen` (subjects), `People` (users), `ChartMultiple` (reports), `Settings` |
+| Actions | `Add`, `Save`, `Delete`, `Edit`, `Search`, `MoreHorizontal`, `ArrowSort`, `ArrowDownload` (export), `ArrowLeft` / `ArrowRight` (previous, next), `ChevronLeft` / `ChevronRight` / `ChevronUp` / `ChevronDown`, `Copy`, `Link`, `Send`, `Filter`, `Dismiss` (close, clear), `ArrowExit` (sign out) |
+| Status | `Checkmark`, `CheckmarkCircle` (done), `ErrorCircle` (danger), `Warning` (warning), `Info` (attention), `Clock` (time), `History` (history), `Flag` (marked for review), `Timer`, `Hourglass` |
+| Entities | `Person`, `Quiz`, `Poll`, `Clipboard`, `Document`, `Mail`, `Calendar` / `CalendarLtr`, `Video`, `Certificate`, `Key` (provider key), `Shield` |
+| AI | `Sparkle` |
 
 ## 10. Motion
 
@@ -449,6 +459,9 @@ When you extract a component from the PRD into `02-components-core.md` or `03-co
 | Dark accent fill | `brand80`, white text | Light tint `#ACBCFB`, black text | WCAG AA. A navy fill cannot pass on a dark surface (`01-tokens.md`, Section 8). |
 | Overlay radius | 8 px | 7 px | Library default `--fs-control-overlay-border-radius`. |
 | Button text size | 14 px | 16 px (medium) | Library default `--fs-body-font-size`. |
+| Dialog width | 320 / 448 / 640 / 960 px | `35vw`, minimum 320 px | Library default on `DialogSurface`. |
+| Drawer width | 320 / 480 / 640 px | 320 / 592 / 940 px, `full` | Library `size` presets. |
+| Badge colors | `information` means accent | `information` is grey (neutral); `attention` is the accent | The names of the library differ from the meaning (02, Section 3.2). |
 | Tertiary text | `grey38` | `#707070` (override) | Library default is 3.32:1. NFR-10 requires 4.5:1. |
 | Brand typography | Segoe UI | Library stack (Segoe UI first) | The brand guide fonts do not apply (BR-4). |
 
@@ -476,15 +489,16 @@ When you extract a component from the PRD into `02-components-core.md` or `03-co
 | D-7 | `--fs-text-tertiary` is `#707070` in light mode. | NFR-10 |
 | D-8 | `--fs-text-on-accent-secondary` is `#000000D9` in dark mode. | NFR-10 |
 | D-9 | Status anchors: Success = Hijau, Warning = Kuning Emas, Danger = Merah. | Brand guide |
+| D-10 | A neutral status (Draft, Hidden, Submitted) uses `Badge color="information" appearance="tint"`. `information` is the grey badge; `attention` is the accent badge. `--fs-system-neutral` is `#616161` in light mode for AA. | Library `badge.svelte` |
 
 ### 17.3 Open questions
 
 | ID | Question | Owner |
 |---|---|---|
 | Q-1 | Does the brand owner approve blue as the primary of the LMS (D-1)? | Product owner |
-| Q-2 | Which control heights does the library render (small, medium, large) for each input? Measure during the `.pen` build and record in `02-components-core.md`. | Design |
-| Q-3 | Does the library render correctly in RTL for `SideNav`, `Table`, `TabView`, `Breadcrumb`? | Engineering |
-| Q-4 | Does `Badge` support a neutral style without a `color` prop (for Draft and Hidden)? Check the guide in `02`. | Design |
+| Q-2 | The CSS of the library gives these heights: `Button` small 23 px, medium 36 px, large 43 px; `PillButton` 24 / 32 / 40 / 48 px. Measure the inputs (`TextBox`, `Dropdown`, `DatePicker`, `TimePicker`, `TagPicker`) during the `.pen` build and record them in `02-components-core.md`. | Design |
+| Q-3 | Does the library render correctly in RTL for `SideNav`, `Table`, `TopNav`, `Breadcrumb`? | Engineering |
+| Q-4 | Closed. `Badge color="information"` is the neutral (grey) badge and `attention` is the accent badge. Both pass AA with the `--fs-system-neutral` override (D-10). | Design |
 
 ## 18. Verification checklist
 
@@ -507,3 +521,4 @@ Run this checklist for each component spec and each pattern:
 | Version | Change |
 |---|---|
 | 0.1 | First version. Defines identity, architecture, color rules with LMS status mapping, Fluent 2 layout rules, elevation, type, icons, motion, states, accessibility, content rules, component architecture with the verified library inventory, `pen.dev` rules, deviations, risks, decisions, and open questions. |
+| 0.2 | Corrections from the component specs: card radius 7 px; tooltip and teaching tip without shadow; drawer shadow; dialog width and drawer sizes of the library; `Flyout` offset 8 px. `Badge` `information` is the grey badge and `attention` is the accent (D-10). `--fs-system-neutral` override. Verified icon set. Q-2 and Q-4 closed. File map with `02` and `03`. |

@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Version | 0.1 (Draft) |
+| Version | 0.2 (Draft) |
 | Date | 30 December 2026 |
 | Source PRD | 1.1 (folder `PRD/`) |
 | Component library | `fluentui-svelte` 0.9.2, `fluentui-icons-svelte` |
@@ -219,13 +219,13 @@ Each status has one official anchor. The system derives the other values from th
 | `colorStatusDangerBackground3` | `#C2111C`, white text | `#FC8378`, black text | app: `--lms-danger-bg-3` |
 | `colorStatusDangerBorder1` | `#E8242A` (4.45:1) | `#E8242A` (3.18:1) | app: `--lms-danger-border` |
 
-**Information and neutral (no anchor; from the accent and from grey)**
+**Information (accent) and neutral (grey).** The library names differ from the meaning: `Badge` / `Avatar` `color="information"` is **grey** (neutral); `color="attention"` is the **accent**. `InfoBar` `status="information"` is also the accent.
 
 | Token | Light | Dark | `--fs-*` variable |
 |---|---|---|---|
 | `colorStatusAttentionForeground1` | `#2C368B` | `#DDE4FD` | `--fs-system-attention` |
 | `colorStatusAttentionBackground1` | `#DFE1EE` (auto: accent 15 % over white) | `#313131` | `--fs-system-attention-bg` |
-| `colorStatusNeutralForeground1` | `#8D8D8D` (3.32:1; icons only) | `#9F9F9F` (5.3:1) | `--fs-system-neutral` |
+| `colorStatusNeutralForeground1` | `#616161` (override, 6.19:1; on the tint 5.9:1) | `#9F9F9F` (5.3:1) | `--fs-system-neutral` |
 | `colorStatusNeutralBackground1` | `#EDEDED` | `#323232` | `--fs-system-neutral-bg` |
 
 Rules:
@@ -299,8 +299,8 @@ Rules: use a value from the ramp. Do not use 1, 3, 5, 7, 9, or a value that is n
 | Token | Value | `--fs-*` variable | Use |
 |---|---|---|---|
 | `radius-inner` | 3 px (`0.188rem`) | `--fs-control-inner-border-radius` | Inner element of a control |
-| `radius-control` | 4 px (`0.25rem`) | `--fs-control-border-radius` | Buttons, inputs, tags, badges (rounded), cards |
-| `radius-overlay` | 7 px (`0.4375rem`) | `--fs-control-overlay-border-radius` | Flyouts, menus, dialogs, drawers, teaching tips |
+| `radius-control` | 4 px (`0.25rem`) | `--fs-control-border-radius` | Buttons, inputs, tags, badges (rounded), expanders, info bars, list items, table sort buttons |
+| `radius-overlay` | 7 px (`0.4375rem`) | `--fs-control-overlay-border-radius` | Cards, flyouts, menus, dialogs, drawers, tooltips, teaching tips |
 | `radius-circular` | 9999 px | none (`shape="circular"`, `50 %`) | Avatar, circular button, badge |
 
 Note: Fluent 2 for web uses 8 px for overlays. The library uses 7 px (Windows convention). Keep 7 px so that the design agrees with the library. Do not override `--fs-control-overlay-border-radius`.
@@ -404,8 +404,9 @@ Reduced motion: `:root[data-fs-reduced-motion='true']` sets all durations to 0 m
 | `breakpoint-wide` | ≥ 1440 px | Three-pane scoring workspace (SGD-08). |
 | `page-padding` | 24 / 16 / 12 px (desktop / tablet / phone) | `AppSurface` padding |
 | `touch-target-min` | 44 × 44 px | Minimum size of a touch target on a phone |
-| `dialog-width-s / m / l / xl` | 320 / 448 / 640 / 960 px | Maximum 90 vw |
-| `drawer-width-s / m / l` | 320 / 480 / 640 px | Full width on a phone |
+| `dialog-width` | Library default: `35vw`, minimum `320px` (20 rem), maximum `100vw − 2rem`. | Set a width on `DialogSurface` only when a pattern needs one (for example `640px` for the finalize summary). |
+| `drawer-size` | `small` 320 px (default), `medium` 592 px, `large` 940 px, `full` 100 %, or a CSS length | `Drawer` `size` prop. Use `small` for a form, `medium` for the question editor on a tablet. |
+| `table-size` | `extra-small` / `small` / `medium` (default) | `Table` `size` prop. Use `small` for the gradebook. |
 | `side-nav-width` | Library default. `bind:collapsed` for the icon rail. | Do not set a custom width. |
 
 ## 6. Theme file (implementation)
@@ -442,8 +443,9 @@ Content of `src/lib/theme/megalith.css`:
 	/* The primary control shows the exact brand hex (C1, C2). */
 	--fs-accent-fill-default: rgb(var(--fs-accent-base));
 
-	/* WCAG 2.1 AA (NFR-10). Library default is #00000072 (3.32:1 on white). */
+	/* WCAG 2.1 AA (NFR-10). Library defaults are 3.32:1 on white. */
 	--fs-text-tertiary: #707070;
+	--fs-system-neutral: #616161; /* Badge / Avatar color="information" (grey) */
 
 	/* Status: Success from Hijau Muhammadiyah #01A54D */
 	--fs-system-success: #147438;
@@ -557,6 +559,7 @@ Target: text ≥ 4.5:1, large text ≥ 3:1, UI components and graphical objects 
 | Black on `#ACBCFB` (accent rest, dark) | 11.34:1 | Pass |
 | Black on `#8591BD` (accent hover, dark) | 6.75:1 | Pass |
 | `#1A1C26` on `#ACBCFB` (accent pressed text, dark, override) | 9.15:1 | Pass |
+| `#616161` on white / on `#EDEDED` (neutral badge, override) | 6.19 / 5.90 | Pass |
 | `#ACBCFB` on `#2B2B2B` (accent fill against dark page, UI) | 7.65:1 | Pass |
 | `#171C60` on white (link, light) | 15.31:1 | Pass |
 | `#DDE4FD` on `#2B2B2B` (link, dark) | 11.19:1 | Pass |
@@ -574,7 +577,7 @@ Target: text ≥ 4.5:1, large text ≥ 3:1, UI components and graphical objects 
 | `#01A54D` on white (green as text) | 3.24:1 | **Fail. Do not use (S2).** |
 | `#FAED21` on white (gold as text) | 1.22:1 | **Fail. Do not use (S3).** |
 | `#7387E4` on `#2B2B2B` (light-1 as text, dark) | 4.26:1 | **Fail. Non-text only (N2 note, Section 2).** |
-| `#8D8D8D` on white (library default tertiary text) | 3.32:1 | **Fail. Override (N1).** |
+| `#8D8D8D` on white (library default tertiary text and neutral badge) | 3.32:1 | **Fail. Override (N1, Section 6).** |
 | `#565E7E` on `#ACBCFB` (library default pressed accent text, dark) | 3.44:1 | **Fail. Override (Section 6).** |
 
 ## 9. Rules for change
@@ -590,3 +593,4 @@ Target: text ≥ 4.5:1, large text ≥ 3:1, UI components and graphical objects 
 | Version | Change |
 |---|---|
 | 0.1 | First version. Corrects the `--fs-*` names of the earlier draft to the real library variables. Replaces the 16-step ramp with the 7 slots of the library. Adds status tokens from the four brand anchors, composited state values for pen.dev, the theme file, and the contrast certification. |
+| 0.2 | From the component CSS: cards use the overlay radius (7 px); dialog width and drawer sizes follow the library (`35vw`; 320 / 592 / 940 px, `full`); `--fs-system-neutral` is `#616161` in light mode (the grey badge `color="information"`); the attention and neutral tokens are named by their meaning. |
