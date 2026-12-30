@@ -529,23 +529,41 @@ Progressive web app (SET-12, SET-23):
 
 ## 7. pen.dev variables
 
-Create the variables before you draw a component (DESIGN.md, Section 15).
+Create the variables before you draw a component (DESIGN.md, Section 15). The variables are in `design-system.lib.pen`. Read them with `Print(GetVariables())` in the Pencil `execute` tool before you add one.
 
-- Collection: `megalith-lms`.
-- Modes: `Light`, `Dark`.
+- pen.dev keeps variables in one flat map per file. There is no named collection. The file is the collection (`megalith-lms`).
+- Theme axis: `mode`, values `light` (default) and `dark`. pen.dev registers the axis from the first themed variable.
 - Name: the semantic token name from Section 4 and Section 5. Do not change the name.
-- Value: the hex from the column "Light" or "Dark". Use the composited value (the color after alpha), because pen.dev does not composite the library alpha.
-- Type: color for `color*`; number (px) for `space-*`, `radius-*`; string for `font-*`.
+- Value: the hex from the column "Light" or "Dark". Use the composited value (the color after alpha), because pen.dev does not composite the library alpha. Exceptions, where the token keeps its alpha or needs a flat value:
+  - `colorNeutralBackgroundInverted` = `#0000004D` in both modes, so that pen.dev composites the smoke over the page.
+  - `colorStrokeFocusInner`, `colorBrandStrokeOnBrand`, `colorBrandStrokeOnBrandHover` keep the 8-digit hex of Section 4.
+  - `colorBrandStroke1` = `#00000040` in both modes: the bottom edge of the border gradient of the library.
+  - `colorControlFillPressed` = `#FDFDFD` / `#343434` (the tertiary fill over the page). A standard `Button` keeps the rest fill when pressed.
+  - `type-*-leading` is a multiple of the font size (the `lineHeight` of pen.dev), not pixels.
+- Type: color for `color*`, `accent-*`, `brand-*`, `range-*`, `chart-series-*`; number for `space-*`, `radius-*`, `stroke-*`, the layout and type sizes; string for `font-base`, `font-monospace`, `font-numeric`.
+- Shadows are effects on the node, not variables (`shadow-2` to `shadow-64`, Section 5.4).
 
-Minimum set (56 variables):
+The file has 169 variables (verified 30 December 2026):
 
-| Group | Variables |
-|---|---|
-| Brand | `colorBrandBackground`, `colorBrandBackgroundHover`, `colorBrandBackgroundPressed`, `colorBrandBackgroundDisabled`, `colorBrandForegroundOnBrand`, `colorBrandForegroundOnBrandSecondary`, `colorBrandForegroundLink`, `colorBrandForegroundLinkHover`, `colorBrandForegroundLinkPressed`, `colorBrandForeground1`, `colorBrandStroke1`, `colorBrandStroke2`, `colorBrandBackground2`, `colorBrandBackgroundSelectedText` |
-| Neutral background | `colorNeutralBackground1` to `5`, `colorNeutralBackgroundFlyout`, `colorNeutralCardBackground`, `colorNeutralCardBackgroundSecondary`, `colorControlFillRest`, `colorControlFillHover`, `colorControlFillDisabled`, `colorInputFillActive`, `colorSubtleBackgroundHover`, `colorSubtleBackgroundPressed`, `colorNeutralBackgroundInverted` |
-| Neutral foreground | `colorNeutralForeground1`, `colorNeutralForeground2`, `colorNeutralForeground3`, `colorNeutralForegroundDisabled` |
-| Neutral stroke | `colorNeutralStroke1`, `colorNeutralStroke2`, `colorNeutralStrokeAccessible`, `colorNeutralStrokeCardSolid`, `colorNeutralDividerStroke`, `colorStrokeFocusOuter`, `colorStrokeFocusInner` |
-| Status (each) | `colorStatusSuccessForeground1`, `…Background1`, `…Background2`, `…Background3`, `…Border1`. The same five for `Warning` and `Danger`. `colorStatusAttentionForeground1`, `colorStatusAttentionBackground1`. |
+| Group | Count | Variables |
+|---|---|---|
+| Brand (themed) | 19 | `colorBrandBackground`, `…Hover`, `…Pressed`, `…Disabled`, `…2`, `…SelectedText`, `colorBrandTintHover`, `colorBrandFocusWash`, `colorBrandForegroundOnBrand`, `…OnBrandSecondary`, `…Link`, `…LinkHover`, `…LinkPressed`, `colorBrandForeground1`, `colorBrandStroke1`, `…2`, `colorBrandStrokeOnBrand`, `…OnBrandHover`, `colorBrandFocusUnderline` |
+| Neutral background (themed) | 17 | `colorNeutralBackground1` to `5`, `colorNeutralBackgroundFlyout`, `colorNeutralCardBackground`, `…Secondary`, `…Tertiary`, `colorControlFillRest`, `…Hover`, `…Pressed`, `…Disabled`, `colorInputFillActive`, `colorSubtleBackgroundHover`, `…Pressed`, `colorNeutralBackgroundInverted` |
+| Neutral foreground (themed) | 4 | `colorNeutralForeground1`, `2`, `3`, `Disabled` |
+| Neutral stroke (themed) | 8 | `colorNeutralStroke1`, `2`, `Accessible`, `Disabled`, `CardSolid`, `colorNeutralDividerStroke`, `colorStrokeFocusOuter`, `colorStrokeFocusInner` |
+| Status (themed) | 22 | `colorStatusSuccess`, `Warning`, `Danger`: each `…Foreground1`, `…Background1`, `…Background2`, `…Background3`, `…Border1` (15); `colorStatusAttentionForeground1`, `…Background1`; `colorStatusNeutralForeground1`, `…Background1` |
+| Charts (themed) | 7 | `chart-series-1` to `7` (Section 4.5; the dark column) |
+| Brand anchors | 6 | `brand-blue`, `brand-green`, `brand-gold`, `brand-red`, `brand-black`, `brand-white` |
+| Accent ramp (Section 2) | 7 | `accent-light-3`, `accent-light-2`, `accent-light-1`, `accent-base`, `accent-dark-1`, `accent-dark-2`, `accent-dark-3` |
+| Brand ranges (Section 1) | 14 | `range-cool-1` to `7`, `range-warm-1` to `7` |
+| Spacing | 16 | `space-0`, `space-2`, `space-4`, `space-6`, `space-8`, `space-10`, `space-12`, `space-16`, `space-20`, `space-24`, `space-28`, `space-32`, `space-36`, `space-40`, `space-48`, `space-56` |
+| Radius and stroke | 7 | `radius-inner` 3, `radius-control` 4, `radius-overlay` 7, `radius-circular` 9999, `stroke-thin` 1, `stroke-thick` 2, `stroke-focus-link` 3 |
+| Layout | 13 | `touch-target-min` 44, `reading-width` 720, `form-width` 640, `page-padding-desktop` 24, `page-padding-tablet` 16, `page-padding-phone` 12, `breakpoint-phone` 600, `breakpoint-tablet` 1024, `breakpoint-wide` 1440, `drawer-size-small` 320, `drawer-size-medium` 592, `drawer-size-large` 940, `dialog-min-width` 320 |
+| Type | 23 | `type-<style>-size` and `type-<style>-leading` for `display`, `title-large`, `title`, `title2`, `title3`, `subtitle`, `subtitle2`, `body`, `body2`, `caption`, `caption2`; `reading-line-height` 1.6 |
+| Weight and motion | 6 | `font-weight-regular` 400, `font-weight-semibold` 600, `font-weight-bold` 700, `duration-fast` 167, `duration-normal` 333, `duration-slow` 500 |
+| Fonts | 3 | `font-base` `Segoe UI`, `font-monospace` `Consolas`, `font-numeric` `Bahnschrift` |
+
+Reference a variable with `$name`: `fill: "$colorBrandBackground"`, `stroke: "$colorNeutralStroke1"`, `padding: "$space-16"`, `cornerRadius: "$radius-overlay"`, `fontFamily: "$font-base"`.
 
 ## 8. Contrast certification (WCAG 2.1 AA, NFR-10)
 
@@ -593,4 +611,4 @@ Target: text ≥ 4.5:1, large text ≥ 3:1, UI components and graphical objects 
 | Version | Change |
 |---|---|
 | 0.1 | First version. Corrects the `--fs-*` names of the earlier draft to the real library variables. Replaces the 16-step ramp with the 7 slots of the library. Adds status tokens from the four brand anchors, composited state values for pen.dev, the theme file, and the contrast certification. |
-| 0.2 | From the component CSS: cards use the overlay radius (7 px); dialog width and drawer sizes follow the library (`35vw`; 320 / 592 / 940 px, `full`); `--fs-system-neutral` is `#616161` in light mode (the grey badge `color="information"`); the attention and neutral tokens are named by their meaning. |
+| 0.2 | From the component CSS: cards use the overlay radius (7 px); dialog width and drawer sizes follow the library (`35vw`; 320 / 592 / 940 px, `full`); `--fs-system-neutral` is `#616161` in light mode (the grey badge `color="information"`); the attention and neutral tokens are named by their meaning. Section 7 now lists the 169 variables of `design-system.lib.pen` and the five value exceptions for pen.dev. |

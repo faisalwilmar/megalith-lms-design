@@ -93,7 +93,7 @@ Global (brand anchors) → Semantic (Fluent 2 names, in `01-tokens.md`) → Impl
 | `01-tokens.md` | Brand anchors, accent ramp, semantic tokens, `--fs-*` bridge, theme file, contrast certification | Draft 0.2 |
 | `02-components-core.md` | Actions, inputs, feedback, overlays. Each spec maps to the library API with states and `--fs-*` bindings | Draft 0.1 |
 | `03-components-layout.md` | Window shell, navigation, containers, data collections, Phase 1A patterns | Draft 0.1 |
-| `design-system.lib.pen` | Visual library: variables, components with states, patterns | To build (the Pencil app must be open) |
+| `design-system.lib.pen` | Visual library: 169 variables (Light and Dark), then components with states, then patterns | Variables done; components and patterns to build |
 
 ## 4. Color rules
 
@@ -438,7 +438,7 @@ When you extract a component from the PRD into `02-components-core.md` or `03-co
 
 | ID | Rule |
 |---|---|
-| P-1 | Build all tokens in `01-tokens.md` as `pen.dev` variables (collection `megalith-lms`, modes `Light` and `Dark`) before you draw a component. Use the composited values (`01-tokens.md`, Section 3 and Section 7). |
+| P-1 | Build all tokens in `01-tokens.md` as `pen.dev` variables in `design-system.lib.pen`, with the theme axis `mode` = `light` (default) and `dark`, before you draw a component. Use the names and the values of `01-tokens.md`, Section 7. The file has 169 variables (done 30 December 2026). |
 | P-2 | Bind every fill, stroke, effect, and text style to a variable. A component in the `.pen` file contains no raw hex value. |
 | P-3 | Create one component set for each library component. Variant axes in this order: `size` (S, M, L) → `appearance` (accent, standard, subtle; filled, outlined, subtle) → `state` (Rest, Hover, Pressed, Focus, Disabled, Selected). Name: `Button/M/Accent/Rest`. |
 | P-4 | Draw each component on a page surface frame. Toggle the mode to check Light and Dark. The dark accent control is a light tint with black text (D-3). |
